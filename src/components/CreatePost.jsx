@@ -30,6 +30,7 @@ const CreatePost = ({ onClose, onSubmit }) => {
       comments: [],
       timestamp: new Date().toISOString(),
       isLiked: false,
+      reaction: null,
       poll: showPoll && pollQuestion.trim() ? {
         id: Date.now(),
         question: pollQuestion,

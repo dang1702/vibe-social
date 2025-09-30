@@ -52,6 +52,7 @@ export const mockPosts = [
     ],
     timestamp: '2024-01-15T09:00:00Z',
     isLiked: false,
+    reaction: null, // 'like', 'love', 'laugh', 'wow', 'sad', 'angry'
     poll: null
   },
   {
@@ -70,6 +71,7 @@ export const mockPosts = [
     ],
     timestamp: '2024-01-14T19:30:00Z',
     isLiked: true,
+    reaction: 'love',
     poll: {
       id: 1,
       question: 'What\'s your favorite pizza topping?',
@@ -105,6 +107,7 @@ export const mockPosts = [
     ],
     timestamp: '2024-01-13T12:00:00Z',
     isLiked: true,
+    reaction: 'like',
     poll: null
   },
   {
@@ -123,6 +126,7 @@ export const mockPosts = [
     ],
     timestamp: '2024-01-12T15:00:00Z',
     isLiked: false,
+    reaction: null,
     poll: {
       id: 2,
       question: 'Best time for hiking?',

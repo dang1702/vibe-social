@@ -12,11 +12,26 @@ function App() {
   const handleLike = (postId, reactionId = 'like') => {
     setPosts(posts.map(post => {
       if (post.id === postId) {
-        return {
-          ...post,
-          isLiked: !post.isLiked,
-          likes: post.isLiked ? post.likes - 1 : post.likes + 1
-        };
+        const wasLiked = post.isLiked;
+        const isSameReaction = post.reaction === reactionId;
+        
+        if (wasLiked && isSameReaction) {
+          // Unlike if clicking same reaction
+          return {
+            ...post,
+            isLiked: false,
+            reaction: null,
+            likes: post.likes - 1
+          };
+        } else {
+          // Like with new reaction or first time
+          return {
+            ...post,
+            isLiked: true,
+            reaction: reactionId,
+            likes: wasLiked ? post.likes : post.likes + 1
+          };
+        }
       }
       return post;
     }));

@@ -7,6 +7,7 @@ const PostCard = ({ post, onLike, onComment, onVote }) => {
   const [showComments, setShowComments] = useState(false);
   const [showReactions, setShowReactions] = useState(false);
   const [newComment, setNewComment] = useState('');
+  const [hideTimeout, setHideTimeout] = useState(null);
   
   const user = mockUsers.find(u => u.id === post.userId);
   
@@ -27,6 +28,21 @@ const PostCard = ({ post, onLike, onComment, onVote }) => {
     setShowReactions(false);
   };
 
+  const handleMouseEnterReactions = () => {
+    if (hideTimeout) {
+      clearTimeout(hideTimeout);
+      setHideTimeout(null);
+    }
+    setShowReactions(true);
+  };
+
+  const handleMouseLeaveReactions = () => {
+    const timeout = setTimeout(() => {
+      setShowReactions(false);
+    }, 500); // Tăng delay lên 500ms
+    setHideTimeout(timeout);
+  };
+
   const formatTimeAgo = (timestamp) => {
     const now = new Date();
     const postTime = new Date(timestamp);
@@ -35,6 +51,12 @@ const PostCard = ({ post, onLike, onComment, onVote }) => {
     if (diffInHours < 1) return 'Just now';
     if (diffInHours < 24) return `${diffInHours}h ago`;
     return `${Math.floor(diffInHours / 24)}d ago`;
+  };
+
+  const getCurrentReactionEmoji = () => {
+    if (!post.reaction) return null;
+    const reaction = reactions.find(r => r.id === post.reaction);
+    return reaction ? reaction.emoji : null;
   };
 
   return (
@@ -86,38 +108,43 @@ const PostCard = ({ post, onLike, onComment, onVote }) => {
             <div className="relative">
               <button
                 onClick={handleLike}
-                onMouseEnter={() => setShowReactions(true)}
-                onMouseLeave={() => setTimeout(() => setShowReactions(false), 300)}
+                onMouseEnter={handleMouseEnterReactions}
+                onMouseLeave={handleMouseLeaveReactions}
                 className={`flex items-center space-x-1 p-2 rounded-full transition-colors ${
                   post.isLiked ? 'text-red-500 hover:bg-red-50' : 'text-gray-700 hover:bg-gray-100'
                 }`}
               >
-                <svg
-                  className={`w-6 h-6 ${post.isLiked ? 'fill-current' : 'fill-none'}`}
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-                  />
-                </svg>
+                {getCurrentReactionEmoji() ? (
+                  <span className="text-xl">{getCurrentReactionEmoji()}</span>
+                ) : (
+                  <svg
+                    className={`w-6 h-6 ${post.isLiked ? 'fill-current' : 'fill-none'}`}
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                    />
+                  </svg>
+                )}
               </button>
 
               {/* Reactions Popup */}
               {showReactions && (
                 <div
-                  className="absolute bottom-full left-0 mb-2 bg-white rounded-full shadow-lg border border-gray-200 flex items-center space-x-2 px-3 py-2 z-10"
-                  onMouseEnter={() => setShowReactions(true)}
-                  onMouseLeave={() => setShowReactions(false)}
+                  className="absolute bottom-full left-0 mb-1 bg-white rounded-full shadow-lg border border-gray-200 flex items-center space-x-1 px-4 py-3 z-10 reaction-popup"
+                  onMouseEnter={handleMouseEnterReactions}
+                  onMouseLeave={handleMouseLeaveReactions}
+                  style={{ transform: 'translateY(-4px)' }}
                 >
                   {reactions.map((reaction) => (
                     <button
                       key={reaction.id}
                       onClick={() => handleReaction(reaction.id)}
-                      className="text-2xl hover:scale-125 transition-transform"
+                      className="text-2xl hover:scale-125 transition-transform p-2 rounded-full hover:bg-gray-100"
                       title={reaction.label}
                     >
                       {reaction.emoji}
